@@ -27,6 +27,14 @@ def make_rows(num_columns, seq):
     ((1, 4), (2, 5), (3, None))
     >>> tuple(make_rows(3, [1, 2, 3, 4, 5]))
     ((1, 3, 5), (2, 4, None))
+
+    Rows are padded to ``num_columns`` even when there are
+    fewer items than columns.
+
+    >>> tuple(make_rows(5, [1, 2]))
+    ((1, 2, None, None, None),)
+    >>> tuple(make_rows(3, []))
+    ()
     """
     # calculate the minimum number of rows necessary to fit the list in
     # num_columns Columns
@@ -39,9 +47,12 @@ def make_rows(num_columns, seq):
     except TypeError:
         # more_itertools before 6.x
         result = more_itertools.grouper(num_rows, seq)
-    # result is now a list of columns... transpose it to return a list
+    # pad with empty columns when there are fewer items than columns
+    columns = list(result)
+    columns.extend([(None,) * num_rows] * (num_columns - len(columns)))
+    # columns is now a list of columns... transpose it to return a list
     # of rows
-    return zip(*result)
+    return zip(*columns)
 
 
 def bisect(seq, func=bool):
